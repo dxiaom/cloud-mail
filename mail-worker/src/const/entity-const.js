@@ -163,3 +163,16 @@ export const isDel = {
 	DELETE: 1,
 	NORMAL: 0
 }
+
+export const quotaPackageStatus = {
+	ON: 0,
+	OFF: 1
+}
+
+export const quotaOrderStatus = {
+	PENDING: 0,
+	PAID: 1,
+	CLOSED: 2,
+	REFUND: 3,
+	ERROR: 4
+}
