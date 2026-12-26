@@ -12,6 +12,7 @@ import turnstileService from './turnstile-service';
 import roleService from './role-service';
 import { t } from '../i18n/i18n';
 import verifyRecordService from './verify-record-service';
+import quotaService from './quota-service';
 
 const accountService = {
 
@@ -70,11 +71,6 @@ const accountService = {
 
 		if (userRow.email !== c.env.admin) {
 
-			if (roleRow.accountCount > 0) {
-				const userAccountCount = await accountService.countUserAccount(c, userId)
-				if(userAccountCount >= roleRow.accountCount) throw new BizError(t('accountLimit'), 403);
-			}
-
 			if(!roleService.hasAvailDomainPerm(roleRow.availDomain, email)) {
 				throw new BizError(t('noDomainPermAdd'),403)
 			}
@@ -96,7 +92,19 @@ const accountService = {
 		}
 
 
-		accountRow = await orm(c).insert(account).values({ email: email, userId: userId, name: emailUtils.getName(email) }).returning().get();
+		// 配额校验与占用（取代 role.accountCount）
+		await quotaService.reserveQuota(c, userId);
+
+		let inserted;
+		try {
+			inserted = await orm(c).insert(account)
+				.values({ email: email, userId: userId, name: emailUtils.getName(email) }).returning().get();
+		} catch (e) {
+			// 插入失败，回退占用，避免配额白扣
+			await quotaService.releaseQuota(c, userId);
+			throw e;
+		}
+		accountRow = inserted;
 
 		if (addEmailVerify === settingConst.addEmailVerify.COUNT && !addVerifyOpen) {
 			const row = await verifyRecordService.increaseAddCount(c);
@@ -104,6 +112,7 @@ const accountService = {
 		}
 
 		accountRow.addVerifyOpen = addVerifyOpen
+		accountRow.remaining = (await quotaService.getMyQuota(c, userId)).remaining
 		return accountRow;
 	},
 
