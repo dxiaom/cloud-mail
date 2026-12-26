@@ -74,6 +74,12 @@ const settingService = {
 		setting.emailPrefixFilter = setting.emailPrefixFilter.split(",").filter(Boolean);
 		setting.autoRefresh = Number(setting.autoRefresh) === 1 ? 1 : 2; // 1 关闭，2 开启
 
+		try {
+			setting.payConfig = typeof setting.payConfig === 'string' ? JSON.parse(setting.payConfig || '{}') : (setting.payConfig || {});
+		} catch {
+			setting.payConfig = {};
+		}
+
 		c.set?.('setting', setting);
 		return setting;
 	},

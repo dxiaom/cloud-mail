@@ -19,6 +19,7 @@ import dayjs from 'dayjs';
 import { toUtc } from '../utils/date-uitil';
 import { t } from '../i18n/i18n.js';
 import verifyRecordService from './verify-record-service';
+import quotaService from './quota-service';
 
 const loginService = {
 
@@ -157,6 +158,12 @@ const loginService = {
 		}
 
 		await userService.updateUserInfo(c, userId, true);
+
+		// 注册赠送配额（可配置，默认 0 即不赠送）
+		const defQuota = Number((await settingService.query(c)).payConfig?.defaultQuota || 0);
+		if (defQuota > 0) {
+			await quotaService.creditQuota(c, userId, defQuota);
+		}
 
 		if (registerVerify === settingConst.registerVerify.COUNT && !regVerifyOpen) {
 			const row = await verifyRecordService.increaseRegCount(c);
