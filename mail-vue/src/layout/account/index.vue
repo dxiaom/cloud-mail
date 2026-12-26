@@ -3,6 +3,7 @@
     <div class="head-opt">
       <Icon v-perm="'account:add'" class="icon add" icon="ion:add-outline" width="23" height="23" @click="add"/>
       <Icon class="icon refresh" icon="ion:reload" width="18" height="18" @click="refresh"/>
+      <span class="quota-badge" v-if="quotaStore.myQuota">{{ $t('quotaRemainingShort') }} {{ quotaStore.myQuota.remaining }}</span>
     </div>
     <el-scrollbar class="scrollbar" ref="scrollbarRef">
       <div v-infinite-scroll="getAccountList" :infinite-scroll-distance="600" :infinite-scroll-immediate="false">
@@ -146,12 +147,15 @@ import {hasPerm} from "@/perm/perm.js"
 import {useI18n} from "vue-i18n";
 import {AccountAllReceiveEnum} from "@/enums/account-enum.js";
 import {reloadTurnstileScript} from "@/utils/turnstile-script.js";
+import {useQuotaStore} from "@/store/quota.js";
+import router from "@/router/index.js";
 
 const {t} = useI18n();
 const userStore = useUserStore();
 const accountStore = useAccountStore();
 const settingStore = useSettingStore();
 const emailStore = useEmailStore();
+const quotaStore = useQuotaStore();
 const showAdd = ref(false)
 const addLoading = ref(false);
 const domainList = computed(() => settingStore.domainList)
@@ -188,6 +192,7 @@ const mySelect = ref()
 if (hasPerm('account:query')) {
   getAccountList()
 }
+quotaStore.load()
 
 watch(() => settingStore.domainList, (list) => {
   if (!addForm.suffix && list.length > 0) {
@@ -355,6 +360,14 @@ function changeAccount(account) {
 }
 
 function add() {
+  if (quotaStore.myQuota.remaining <= 0) {
+    ElMessageBox.confirm(t('quotaInsufficientGoBuy'), {
+      confirmButtonText: t('buyNow'),
+      cancelButtonText: t('cancel'),
+      type: 'warning'
+    }).then(() => router.push({ name: 'quota' })).catch(() => {});
+    return;
+  }
   addForm.suffix = addForm.suffix || settingStore.domainList[0]
   showAdd.value = true
   setTimeout(() => {
@@ -511,6 +524,7 @@ function submit() {
     verifyShow.value = false
     showAdd.value = false
     userStore.refreshUserInfo()
+    quotaStore.load()
   }).catch(res => {
     if (res.code === 400) {
       verifyToken = ''
@@ -558,6 +572,13 @@ path[fill="#ffdda1"] {
 
     .add {
       margin-left: 2px;
+    }
+
+    .quota-badge {
+      margin-left: auto;
+      font-size: 12px;
+      color: var(--secondary-text-color);
+      white-space: nowrap;
     }
 
     .head-opt:not(.add) .refresh {

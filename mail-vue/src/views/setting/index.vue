@@ -43,6 +43,18 @@
         </div>
       </div>
     </div>
+    <div class="quota-block">
+      <div class="title">{{$t('myQuota')}}</div>
+      <div class="setting-row">
+        <div>{{$t('quotaRemaining')}}</div>
+        <div>{{ quota.remaining }} / {{ quota.quotaTotal }}</div>
+      </div>
+      <div class="setting-row">
+        <div>{{$t('verbUsed')}}</div>
+        <div>{{ quota.quotaUsed }}</div>
+      </div>
+      <el-button type="primary" @click="$router.push('/quota')">{{$t('viewAndBuy')}}</el-button>
+    </div>
     <div class="del-email" v-perm="'my:delete'">
       <div class="title">{{$t('deleteUser')}}</div>
       <div style="color: var(--regular-text-color);">
@@ -64,7 +76,7 @@
   </div>
 </template>
 <script setup>
-import {reactive, ref, defineOptions} from 'vue'
+import {reactive, ref, defineOptions, onMounted} from 'vue'
 import {resetPassword, userDelete} from "@/request/my.js";
 import {useUserStore} from "@/store/user.js";
 import router from "@/router/index.js";
@@ -72,11 +84,15 @@ import {useI18n} from "vue-i18n";
 import {useSettingStore} from "@/store/setting.js";
 import {useUiStore} from "@/store/ui.js";
 import ThemeSelector from "@/components/theme-selector/index.vue";
+import {useQuotaStore} from "@/store/quota.js";
 
 const { t } = useI18n()
 const settingStore = useSettingStore()
 const uiStore = useUiStore()
 const userStore = useUserStore();
+const quotaStore = useQuotaStore();
+const quota = reactive({ quotaTotal: 0, quotaUsed: 0, remaining: 0, activeEmailCount: 0 });
+onMounted(async () => { Object.assign(quota, await quotaStore.load()); });
 const setPwdLoading = ref(false)
 const langSelect = ref(settingStore.lang)
 
@@ -242,6 +258,13 @@ function submitPwd() {
   .language-select {
     width: 110px;
     max-width: 100%;
+  }
+
+  .quota-block {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin-bottom: 40px;
   }
 
   .del-email {
