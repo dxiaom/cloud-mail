@@ -43,3 +43,19 @@ export function notifyMailWsFromContext(c, emailRow) {
 	}
 	notifyMailWs(c.env, ctx, emailRow);
 }
+
+// 配额到账通知：向该用户的 MailHub 推送 quota_updated。
+export function notifyQuotaUpdated(env, ctx, userId, remaining) {
+	if (!env?.ws || !userId) {
+		return;
+	}
+	const payload = { type: 'quota_updated', userId, remaining };
+	const task = env.ws.getByName(String(userId)).notify(payload).catch(err => {
+		console.error('ws quota notify failed', err);
+	});
+	if (ctx && typeof ctx.waitUntil === 'function') {
+		ctx.waitUntil(task);
+	} else {
+		void task;
+	}
+}

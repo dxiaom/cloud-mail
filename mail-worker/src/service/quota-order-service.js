@@ -9,6 +9,7 @@ import quotaService from './quota-service';
 import epayProvider from './pay/epay-provider';
 import settingService from './setting-service';
 import dayjs from 'dayjs';
+import { notifyQuotaUpdated } from '../websocket/notify';
 
 function genOrderNo() {
 	return 'Q' + Date.now() + Math.floor(Math.random() * 1000).toString().padStart(3, '0');
@@ -71,6 +72,12 @@ const quotaOrderService = {
 			await orm(c).update(quotaOrder)
 				.set({ status: quotaOrderStatus.PAID, tradeNo: tradeNo || row.tradeNo, payTime: dayjs().toISOString() })
 				.where(eq(quotaOrder.orderId, row.orderId)).run();
+			try {
+				const quota = await quotaService.getMyQuota(c, row.userId);
+				let ctx;
+				try { ctx = c.executionCtx; } catch { ctx = undefined; }
+				notifyQuotaUpdated(c.env, ctx, row.userId, quota.remaining);
+			} catch (e2) { /* 通知失败不影响到账 */ }
 		} catch (e) {
 			// 加额失败：释放 claim 以便回调重试
 			await orm(c).update(quotaOrder).set({ creditFlag: 0 })

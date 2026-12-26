@@ -158,6 +158,10 @@ export function createWsClient(scope) {
 				clearHeartbeat();
 				return;
 			}
+			if (payload?.type === 'quota_updated') {
+				options?.onQuotaUpdated?.(payload);
+				return;
+			}
 			if (payload?.type !== 'new_message') {
 				return;
 			}
