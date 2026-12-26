@@ -20,4 +20,7 @@ import '../api/reg-key-api'
 import '../api/public-api'
 import '../api/telegram-api'
 import '../api/oauth-api'
+import '../api/quota-api';
+import '../api/quota-pay-api';
+import '../api/quota-admin-api';
 export default app;

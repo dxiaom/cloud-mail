@@ -18,7 +18,8 @@ const exclude = [
 	'/public/genToken',
 	'/telegram',
 	'/test',
-	'/oauth'
+	'/oauth',
+	'/pay'
 ];
 
 const requirePerms = [
@@ -60,7 +61,14 @@ const requirePerms = [
 	'/regKey/list',
 	'/regKey/delete',
 	'/regKey/clearNotUse',
-	'/regKey/history'
+	'/regKey/history',
+	'/quota-package/add',
+	'/quota-package/list',
+	'/quota-package/set',
+	'/quota-package/delete',
+	'/order/list',
+	'/order/markPaid',
+	'/order/syncStatus'
 ];
 
 const premKey = {
@@ -90,6 +98,10 @@ const premKey = {
 	'reg-key:add': ['/regKey/add'],
 	'reg-key:query': ['/regKey/list','/regKey/history'],
 	'reg-key:delete': ['/regKey/delete','/regKey/clearNotUse'],
+	'quota-package:query': ['/quota-package/list'],
+	'quota-package:set': ['/quota-package/add', '/quota-package/set', '/quota-package/delete'],
+	'order:query': ['/order/list'],
+	'order:set': ['/order/markPaid', '/order/syncStatus'],
 };
 
 app.use('*', async (c, next) => {
