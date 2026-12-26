@@ -1,4 +1,10 @@
 const en = {
+	quotaInsufficient: 'Insufficient email quota, please purchase quota first',
+	quotaPackageInvalid: 'Invalid quota package',
+	quotaPackageOff: 'Quota package is off sale',
+	payDisabled: 'Purchase is disabled',
+	orderNotFound: 'Order not found',
+	orderCreditSuccess: 'Purchase succeeded, quota credited',
 	folderNameRequired: 'Enter a folder name',
 
 	folderNameTooLong: 'Folder names cannot exceed 50 characters',

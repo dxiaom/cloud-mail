@@ -1,4 +1,10 @@
 const zh = {
+	quotaInsufficient: '邮箱配额不足，请先购买配额',
+	quotaPackageInvalid: '套餐参数不合法',
+	quotaPackageOff: '套餐已下架',
+	payDisabled: '购买功能未开启',
+	orderNotFound: '订单不存在',
+	orderCreditSuccess: '购买成功，配额已到账',
 	folderNameRequired: '请输入文件夹名称',
 
 	folderNameTooLong: '文件夹名称不能超过 50 个字符',
