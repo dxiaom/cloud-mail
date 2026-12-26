@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer} from 'drizzle-orm/sqlite-core';
+import { sqliteTable, text, integer, uniqueIndex } from 'drizzle-orm/sqlite-core';
 import { sql } from 'drizzle-orm';
 const user = sqliteTable('user', {
 	userId: integer('user_id').primaryKey({ autoIncrement: true }),
@@ -17,6 +17,10 @@ const user = sqliteTable('user', {
 	sort: text('sort').default(0),
 	sendCount: text('send_count').default(0),
 	regKeyId: integer('reg_key_id').default(0).notNull(),
+	quotaTotal: integer('quota_total').default(0).notNull(),
+	quotaUsed: integer('quota_used').default(0).notNull(),
 	isDel: integer('is_del').default(0).notNull()
-});
+}, (table) => [
+	uniqueIndex('idx_user_email_unique_nocase').on(sql`${table.email} COLLATE NOCASE`)
+]);
 export default user

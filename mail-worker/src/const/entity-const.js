@@ -36,6 +36,7 @@ export const permConst = {
 }
 
 export const emailConst = {
+	TRASH: 2,
 	type: {
 		SEND: 1,
 		RECEIVE: 0
@@ -99,6 +100,11 @@ export const settingConst = {
 		CLOSE: 1,
 		COUNT: 2,
 	},
+	loginVerify: {
+		OPEN: 0,
+		CLOSE: 1,
+		COUNT: 2,
+	},
 	addEmailVerify: {
 		OPEN: 0,
 		CLOSE: 1,
@@ -109,6 +115,10 @@ export const settingConst = {
 		CLOSE: 1,
 	},
 	tgBotStatus: {
+		OPEN: 0,
+		CLOSE: 1,
+	},
+	webhookStatus: {
 		OPEN: 0,
 		CLOSE: 1,
 	},
@@ -128,6 +138,14 @@ export const settingConst = {
 		OPEN: 0,
 		CLOSE: 1
 	},
+	aiCode: {
+		OPEN: 0,
+		CLOSE: 1
+	},
+	syncDelete: {
+		OPEN: 0,
+		CLOSE: 1
+	},
 	authRefresh: {
 		OPEN: 1,
 		CLOSE: 0
@@ -137,10 +155,24 @@ export const settingConst = {
 export const verifyRecordType = {
 	REG: 0,
 	ADD: 1,
+	LOGIN: 2,
 }
 
 
 export const isDel = {
 	DELETE: 1,
 	NORMAL: 0
+}
+
+export const quotaPackageStatus = {
+	ON: 0,
+	OFF: 1
+}
+
+export const quotaOrderStatus = {
+	PENDING: 0,
+	PAID: 1,
+	CLOSED: 2,
+	REFUND: 3,
+	ERROR: 4
 }
