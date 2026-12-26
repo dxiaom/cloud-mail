@@ -30,6 +30,7 @@ import {
   inboxWs,
   isAutoRefreshEnabled,
 } from "@/websocket/client.js";
+import {useQuotaStore} from "@/store/quota.js";
 
 defineOptions({
   name: 'email'
@@ -38,6 +39,7 @@ defineOptions({
 const emailStore = useEmailStore();
 const accountStore = useAccountStore();
 const settingStore = useSettingStore();
+const quotaStore = useQuotaStore();
 const scroll = ref({})
 const existIds = new Set();
 let pullTimer = null
@@ -49,6 +51,10 @@ onMounted(() => {
     isEnabled: () => isAutoRefreshEnabled(settingStore.settings.autoRefresh),
     onMessage: onWsMessage,
     onReconnect: () => schedulePullLatest(),
+    onQuotaUpdated: (payload) => {
+      quotaStore.myQuota.remaining = payload.remaining;
+      ElMessage({ message: '配额已到账', type: 'success', plain: true });
+    },
   });
 })
 

@@ -47,6 +47,11 @@
             <Icon icon="fluent:settings-48-regular" width="20" height="20" />
             <span class="menu-name" style="margin-left: 16px">{{$t('settings')}}</span>
           </el-menu-item>
+          <el-menu-item @click="router.push({name: 'quota'})" index="quota"
+                        :class="route.meta.name === 'quota' ? 'choose-item' : ''">
+            <Icon icon="mdi:account-cash-outline" width="20" height="20" />
+            <span class="menu-name" style="margin-left: 16px">{{$t('myQuota')}}</span>
+          </el-menu-item>
         </div>
         <div class="folder-row folder-heading">
           <button class="el-menu-item more-toggle" type="button" :aria-expanded="foldersOpen"

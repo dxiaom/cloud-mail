@@ -75,6 +75,12 @@ const routes = [
                     menu: true
                 }
             },
+            {
+                path: '/quota',
+                name: 'quota',
+                component: () => import('@/views/quota/index.vue'),
+                meta: { title: 'myQuota', name: 'quota', menu: true }
+            },
         ]
 
     },
@@ -86,6 +92,11 @@ const routes = [
         path: '/login',
         name: 'login',
         component: () => import('@/views/login/index.vue')
+    },
+    {
+        path: '/pay/result',
+        name: 'pay-result',
+        component: () => import('@/views/pay-result/index.vue')
     },
     {
         path: '/test',
