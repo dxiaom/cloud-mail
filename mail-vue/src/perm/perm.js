@@ -96,5 +96,17 @@ const routers = {
             name: 'analysis',
             menu: true
         }
+    }],
+    'quota-package:query': [{
+        path: '/admin/quota-package',
+        name: 'quota-package',
+        component: () => import('@/views/quota-package/index.vue'),
+        meta: { title: 'quotaPackageManage', name: 'quota-package', menu: true }
+    }],
+    'order:query': [{
+        path: '/admin/orders',
+        name: 'orders',
+        component: () => import('@/views/orders/index.vue'),
+        meta: { title: 'orderManage', name: 'orders', menu: true }
     }]
 }

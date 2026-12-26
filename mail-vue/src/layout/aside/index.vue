@@ -122,6 +122,16 @@
           <Icon icon="eos-icons:system-ok-outlined" width="18" height="18" style="margin-left: 2px" />
           <span class="menu-name" style="margin-left: 17px">{{$t('SystemSettings')}}</span>
         </el-menu-item>
+        <el-menu-item @click="router.push({name: 'quota-package'})" index="quota-package" v-perm="'quota-package:query'"
+                      :class="route.meta.name === 'quota-package' ? 'choose-item' : ''">
+          <Icon icon="mdi:package-variant-closed" width="20" height="20" />
+          <span class="menu-name" style="margin-left: 16px">{{$t('quotaPackageManage')}}</span>
+        </el-menu-item>
+        <el-menu-item @click="router.push({name: 'orders'})" index="orders" v-perm="'order:query'"
+                      :class="route.meta.name === 'orders' ? 'choose-item' : ''">
+          <Icon icon="mdi:receipt-text-outline" width="20" height="20" />
+          <span class="menu-name" style="margin-left: 16px">{{$t('orderManage')}}</span>
+        </el-menu-item>
       </el-menu>
     </div>
   </el-scrollbar>
