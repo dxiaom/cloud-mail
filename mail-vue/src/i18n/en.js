@@ -467,6 +467,7 @@ const en = {
     payKey: 'Merchant Key',
     payNotifyBase: 'Notify Base URL',
     payReturnUrl: 'Return URL',
+    paySiteName: 'Site Name',
     payDefaultQuota: 'Signup Bonus Quota',
 }
 

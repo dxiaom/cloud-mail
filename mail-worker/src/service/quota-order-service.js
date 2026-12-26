@@ -21,17 +21,22 @@ const quotaOrderService = {
 		if (!pkg || pkg.status !== quotaPackageStatus.ON) throw new BizError(t('quotaPackageOff'));
 		const payConfig = (await settingService.query(c)).payConfig || {};
 		if (!payConfig.enabled) throw new BizError(t('payDisabled'));
+		const base = (payConfig.notifyBaseUrl || '').replace(/\/$/, '');
+		if (!base) throw new BizError(t('payNotConfigured'));
 		const orderNo = genOrderNo();
 		await orm(c).insert(quotaOrder).values({
 			orderNo, userId, packageId: pkg.packageId, packageName: pkg.name,
 			emailCount: pkg.emailCount, amount: pkg.price, payType: payType || '', clientIp: clientIp || ''
 		}).run();
-		const { payUrl } = epayProvider.createPayment(
+		const { payUrl, qrcode, tradeNo } = await epayProvider.createPayment(
 			{ orderNo, name: pkg.name, amountFen: pkg.price, payType },
 			payConfig,
-			{ notifyUrl: `${payConfig.notifyBaseUrl}/api/pay/notify`, returnUrl: `${payConfig.returnUrl}` }
+			{ notifyUrl: `${base}/api/pay/notify`, returnUrl: `${base}/api/pay/return` }
 		);
-		return { orderNo, payUrl };
+		if (tradeNo) {
+			await orm(c).update(quotaOrder).set({ tradeNo }).where(eq(quotaOrder.orderNo, orderNo)).run();
+		}
+		return { orderNo, payUrl, qrcode };
 	},
 
 	async getStatus(c, userId, orderNo) {

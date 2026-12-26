@@ -467,6 +467,7 @@ const zh = {
     payKey: '商户密钥(key)',
     payNotifyBase: '回调基地址',
     payReturnUrl: '同步返回地址',
+    paySiteName: '站点名称',
     payDefaultQuota: '注册赠送配额',
 }
 export default zh

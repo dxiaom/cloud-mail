@@ -5,6 +5,7 @@ const zh = {
 	payDisabled: '购买功能未开启',
 	orderNotFound: '订单不存在',
 	orderCreditSuccess: '购买成功，配额已到账',
+	payNotConfigured: '支付回调地址未配置，请在系统设置填写',
 	folderNameRequired: '请输入文件夹名称',
 
 	folderNameTooLong: '文件夹名称不能超过 50 个字符',

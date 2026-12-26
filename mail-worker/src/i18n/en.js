@@ -5,6 +5,7 @@ const en = {
 	payDisabled: 'Purchase is disabled',
 	orderNotFound: 'Order not found',
 	orderCreditSuccess: 'Purchase succeeded, quota credited',
+	payNotConfigured: 'Payment notify URL is not configured, please set it in system settings',
 	folderNameRequired: 'Enter a folder name',
 
 	folderNameTooLong: 'Folder names cannot exceed 50 characters',

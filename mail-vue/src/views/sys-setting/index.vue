@@ -31,8 +31,8 @@
                 <div><el-input v-model="setting.payConfig.notifyBaseUrl" @change="changePay" placeholder="https://your-domain" style="width:220px" /></div>
               </div>
               <div class="setting-item">
-                <div><span>{{ $t('payReturnUrl') }}</span></div>
-                <div><el-input v-model="setting.payConfig.returnUrl" @change="changePay" placeholder="https://your-domain" style="width:220px" /></div>
+                <div><span>{{ $t('paySiteName') }}</span></div>
+                <div><el-input v-model="setting.payConfig.siteName" @change="changePay" placeholder="Cloud Mail" style="width:220px" /></div>
               </div>
               <div class="setting-item">
                 <div><span>{{ $t('payDefaultQuota') }}</span></div>

@@ -21,6 +21,9 @@ app.all('/pay/notify', async (c) => {
 		return c.text('fail');
 	}
 	const orderNo = params.out_trade_no;
+	if (String(params.pid) !== String(payConfig.pid)) {
+		return c.text('fail');
+	}
 	const row = await orm(c).select().from(quotaOrder).where(eq(quotaOrder.orderNo, orderNo)).get();
 	if (!row) return c.text('fail');
 	// 金额校验（分）
@@ -38,7 +41,5 @@ app.all('/pay/notify', async (c) => {
 
 app.get('/pay/return', async (c) => {
 	const { out_trade_no } = c.req.query();
-	const payConfig = (await settingService.query(c)).payConfig || {};
-	const base = (payConfig.returnUrl || '/').replace(/\/$/, '');
-	return c.redirect(`${base}/pay/result?orderNo=${encodeURIComponent(out_trade_no || '')}`);
+	return c.redirect(`/pay/result?orderNo=${encodeURIComponent(out_trade_no || '')}`);
 });
