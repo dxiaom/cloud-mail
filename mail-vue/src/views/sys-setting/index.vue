@@ -6,6 +6,40 @@
     <el-scrollbar class="scroll" v-if="!firstLoading">
       <div class="scroll-body">
         <div class="card-grid">
+          <!-- Payment & Quota Settings Card -->
+          <div class="settings-card">
+            <div class="card-title">{{ $t('paySectionTitle') }}</div>
+            <div class="card-content">
+              <div class="setting-item">
+                <div><span>{{ $t('payEnabledLabel') }}</span></div>
+                <div><el-switch v-model="setting.payConfig.enabled" @change="changePay" /></div>
+              </div>
+              <div class="setting-item">
+                <div><span>{{ $t('payGateway') }}</span></div>
+                <div><el-input v-model="setting.payConfig.gateway" @change="changePay" placeholder="https://pay.example.com/" style="width:220px" /></div>
+              </div>
+              <div class="setting-item">
+                <div><span>{{ $t('payPid') }}</span></div>
+                <div><el-input v-model="setting.payConfig.pid" @change="changePay" style="width:220px" /></div>
+              </div>
+              <div class="setting-item">
+                <div><span>{{ $t('payKey') }}</span></div>
+                <div><el-input v-model="setting.payConfig.key" type="password" show-password @change="changePay" style="width:220px" /></div>
+              </div>
+              <div class="setting-item">
+                <div><span>{{ $t('payNotifyBase') }}</span></div>
+                <div><el-input v-model="setting.payConfig.notifyBaseUrl" @change="changePay" placeholder="https://your-domain" style="width:220px" /></div>
+              </div>
+              <div class="setting-item">
+                <div><span>{{ $t('payReturnUrl') }}</span></div>
+                <div><el-input v-model="setting.payConfig.returnUrl" @change="changePay" placeholder="https://your-domain" style="width:220px" /></div>
+              </div>
+              <div class="setting-item">
+                <div><span>{{ $t('payDefaultQuota') }}</span></div>
+                <div><el-input-number v-model="setting.payConfig.defaultQuota" :min="0" @change="changePay" /></div>
+              </div>
+            </div>
+          </div>
           <!-- Basic Settings Card -->
           <div class="settings-card">
             <div class="card-title">{{ $t('websiteSetting') }}</div>
@@ -1100,6 +1134,9 @@ function getSettings() {
   settingReady.value = false
   settingQuery().then(settingData => {
     setting.value = settingData
+    if (!setting.value.payConfig || typeof setting.value.payConfig === 'string') {
+      try { setting.value.payConfig = JSON.parse(setting.value.payConfig || '{}') } catch { setting.value.payConfig = {} }
+    }
     settingStore.domainList = settingData.domainList;
     resendTokenForm.domain = setting.value.domainList[0]
     loginOpacity.value = setting.value.loginOpacity
@@ -1694,6 +1731,10 @@ function changeField(key, value) {
 
 function saveTitle() {
   editSetting({title: editTitle.value})
+}
+
+function changePay() {
+  editSetting({payConfig: setting.value.payConfig})
 }
 
 function jump(href) {

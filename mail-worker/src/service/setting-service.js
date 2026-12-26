@@ -153,6 +153,10 @@ const settingService = {
 
 		params.resendTokens = JSON.stringify(resendTokens);
 
+		if (params.payConfig && typeof params.payConfig === 'object') {
+			params.payConfig = JSON.stringify(params.payConfig);
+		}
+
 		if (params.autoRefresh !== undefined) {
 			params.autoRefresh = Number(params.autoRefresh) === 1 ? 1 : 2;
 		}
@@ -258,7 +262,8 @@ const settingService = {
 			googleClientId: settingRow.googleClientId,
 			googleSwitch: settingRow.googleSwitch,
 			minEmailPrefix: settingRow.minEmailPrefix,
-			projectLink: settingRow.projectLink
+			projectLink: settingRow.projectLink,
+			payEnabled: !!settingRow.payConfig?.enabled
 		};
 	},
 
