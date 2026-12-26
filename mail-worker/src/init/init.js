@@ -17,6 +17,7 @@ const dbInit = {
 		await this.v3_5DB(c);
 		await this.v3_6DB(c);
 		await this.v3_7DB(c);
+		await this.v3_8DB(c);
 		await userService.initAdmin(c);
 	},
 
@@ -64,6 +65,77 @@ const dbInit = {
 			]);
 		} catch (error) {
 			console.warn(`3.7 migration skipped: ${error.message}`);
+		}
+	},
+
+	// 3.8 邮箱配额购买：套餐/订单表、user 配额列、setting 支付配置、权限点、存量回填
+	async v3_8DB(c) {
+		const db = c.env.db;
+		try {
+			await db.batch([
+				db.prepare(`ALTER TABLE user ADD COLUMN quota_total INTEGER NOT NULL DEFAULT 0`),
+				db.prepare(`ALTER TABLE user ADD COLUMN quota_used INTEGER NOT NULL DEFAULT 0`)
+			]);
+		} catch (e) {
+			console.warn(`sql skip:${e.message}`);
+		}
+		try {
+			await db.prepare(`ALTER TABLE setting ADD COLUMN pay_config TEXT NOT NULL DEFAULT '{}'`).run();
+		} catch (e) {
+			console.warn(`sql skip:${e.message}`);
+		}
+		try {
+			await db.batch([
+				db.prepare(`CREATE TABLE IF NOT EXISTS quota_package (
+					package_id INTEGER PRIMARY KEY AUTOINCREMENT,
+					name TEXT NOT NULL,
+					email_count INTEGER NOT NULL,
+					price INTEGER NOT NULL,
+					original_price INTEGER NOT NULL DEFAULT 0,
+					description TEXT NOT NULL DEFAULT '',
+					status INTEGER NOT NULL DEFAULT 0,
+					sort INTEGER NOT NULL DEFAULT 0,
+					create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+				)`),
+				db.prepare(`CREATE INDEX IF NOT EXISTS idx_quota_package_status_sort ON quota_package(status, sort)`),
+				db.prepare(`CREATE TABLE IF NOT EXISTS quota_order (
+					order_id INTEGER PRIMARY KEY AUTOINCREMENT,
+					order_no TEXT NOT NULL,
+					user_id INTEGER NOT NULL,
+					package_id INTEGER NOT NULL,
+					package_name TEXT NOT NULL DEFAULT '',
+					email_count INTEGER NOT NULL,
+					amount INTEGER NOT NULL,
+					pay_type TEXT NOT NULL DEFAULT '',
+					status INTEGER NOT NULL DEFAULT 0,
+					trade_no TEXT NOT NULL DEFAULT '',
+					client_ip TEXT NOT NULL DEFAULT '',
+					remark TEXT NOT NULL DEFAULT '',
+					create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+					pay_time DATETIME,
+					notify_time DATETIME,
+					credit_flag INTEGER NOT NULL DEFAULT 0
+				)`),
+				db.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS idx_quota_order_no ON quota_order(order_no)`),
+				db.prepare(`CREATE INDEX IF NOT EXISTS idx_quota_order_user ON quota_order(user_id, order_id)`),
+				db.prepare(`CREATE INDEX IF NOT EXISTS idx_quota_order_status ON quota_order(status, create_time)`),
+				db.prepare(`INSERT OR IGNORE INTO perm (perm_id, name, perm_key, pid, type, sort) VALUES
+					(39, '配额与订单', NULL, 0, 1, 6.1),
+					(40, '套餐查看', 'quota-package:query', 39, 2, 0),
+					(41, '套餐配置', 'quota-package:set', 39, 2, 1),
+					(42, '订单查看', 'order:query', 39, 2, 2),
+					(43, '订单处理', 'order:set', 39, 2, 3)`)
+			]);
+		} catch (e) {
+			console.warn(`sql skip:${e.message}`);
+		}
+		try {
+			// 存量回填：已用=累计=当前有效额外邮箱数（不含主邮箱），保证不负债、已有邮箱保留。
+			await db.prepare(`UPDATE user SET
+				quota_used = (SELECT COUNT(*) FROM account a WHERE a.user_id = user.user_id AND a.is_del = 0 AND a.email COLLATE NOCASE <> user.email COLLATE NOCASE),
+				quota_total = (SELECT COUNT(*) FROM account a WHERE a.user_id = user.user_id AND a.is_del = 0 AND a.email COLLATE NOCASE <> user.email COLLATE NOCASE)`).run();
+		} catch (e) {
+			console.warn(`sql skip:${e.message}`);
 		}
 	},
 
